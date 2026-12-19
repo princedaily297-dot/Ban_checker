@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#04060d" />
+  <title>BAN CHECKER — by kelvin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Share+Tech+Mono&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #04060d;
+      --glass: rgba(10, 18, 36, 0.62);
+      --glass-border: rgba(0, 180, 255, 0.25);
+      --blue: #00b4ff;
+      --red: #ff3b5c;
+      --green: #00e699;
+      --amber: #ffb020;
+      --text: #eef4ff;
+      --muted: #8fa2c7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 20% 10%, #0d1d3a 0%, var(--bg-deep) 58%), var(--bg-deep);
+      color: var(--text);
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #cyber-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.015),
+        rgba(255, 255, 255, 0.015) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      font-family: "Orbitron", sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .brand small {
+      display: block;
+      font-family: "Share Tech Mono", monospace;
+      font-size: 10px;
+      color: var(--blue);
+      letter-spacing: 2px;
+      margin-top: 2px;
+    }
+
+    .pill {
+      font-family: "Share Tech Mono", monospace;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 230, 153, 0.35);
+      background: rgba(0, 230, 153, 0.12);
+      color: var(--green);
+    }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .nav button {
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--glass);
+      color: var(--muted);
+      font-family: "Share Tech Mono", monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      color: var(--text);
+      border-color: var(--blue);
+      box-shadow: 0 0 16px rgba(0, 180, 255, 0.22);
+    }
+
+    .section-title {
+      font-family: "Share Tech Mono", monospace;
+      font-size: 11px;
+      color: var(--blue);
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: "Orbitron", sans-serif;
+      font-size: 22px;
+      color: var(--blue);
+    }
+
+    .stat span {
+      font-family: "Share Tech Mono", monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: "Share Tech Mono", monospace;
+      font-size: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .meta-row:last-child { border-bottom: none; }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 180, 255, 0.28);
+      background: rgba(4, 8, 18, 0.75);
+      color: var(--text);
+      font-family: "Share Tech Mono", monospace;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0077ff, #00b4ff);
+      color: #fff;
+      font-family: "Orbitron", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: 0.55; }
+
+    .result {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(3, 6, 15, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .result h2 {
+      font-family: "Orbitron", sans-serif;
+      font-size: 19px;
+      margin: 6px 0;
+    }
+
+    .active-badge { color: var(--green); }
+    .restricted-badge { color: var(--red); }
+    .unknown-badge { color: var(--amber); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .muted { color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: "Share Tech Mono", monospace;
+      font-size: 12px;
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    footer {
+      text-align: center;
+      font-family: "Share Tech Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 24px;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cyber-canvas"></canvas>
+  <div class="scanlines"></div>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        BAN CHECKER
+        <small>by kelvin</small>
+      </div>
+      <div class="pill" id="apiStatus">● ONLINE</div>
+    </header>
+
+    <nav class="nav">
+      <button class="active" data-panel="dashPanel">3. DASHBOARD</button>
+      <button data-panel="checkerPanel">4. CHECKER</button>
+      <button data-panel="adminPanel">5. ADMIN</button>
+    </nav>
+
+    <!-- 3. MAIN DASHBOARD -->
+    <section class="panel active" id="dashPanel">
+      <div class="stats-grid">
+        <div class="glass stat">
+          <strong id="dashTotalChecks">0</strong>
+          <span>TOTAL CHECKS</span>
+        </div>
+        <div class="glass stat">
+          <strong id="dashRestricted">0</strong>
+          <span>RESTRICTED</span>
+        </div>
+        <div class="glass stat">
+          <strong id="dashUnknown">0</strong>
+          <span>UNKNOWN</span>
+        </div>
+      </div>
+
+      <div class="glass">
+        <span class="section-title">OPERATOR INFO</span>
+        <div class="meta-row"><span>HANDLE</span><span>kelvin</span></div>
+        <div class="meta-row"><span>CLEARANCE</span><span>OPERATOR</span></div>
+        <div class="meta-row"><span>BACKEND</span><span id="dashApiLabel">NOT SET</span></div>
+      </div>
+
+      <div class="glass">
+        <span class="section-title">RECENT ACTIVITY</span>
+        <div id="dashActivity" class="muted">No recent activity yet.</div>
+      </div>
+    </section>
+
+    <!-- 4. WHATSAPP STATUS CHECKER -->
+    <section class="panel" id="checkerPanel">
+      <div class="glass">
+        <span class="section-title">WHATSAPP STATUS CHECKER</span>
+        <label for="phoneInput" class="muted" style="display:block;margin-bottom:8px;">
+          Enter international number (E.164, e.g. +2348012345678)
+        </label>
+        <input id="phoneInput" type="tel" placeholder="+2348012345678" autocomplete="tel" />
+        <button class="btn" id="checkBtn">VERIFY ACCOUNT</button>
+
+        <div class="result" id="resultBox">
+          <div class="muted">STATUS RESULT</div>
+          <h2 id="resultStatus" class="unknown-badge">UNKNOWN</h2>
+          <p class="muted" id="resultReason"></p>
+        </div>
+      </div>
+
+      <div class="glass">
+        <span class="section-title">CHECK HISTORY</span>
+        <div id="historyList" class="muted">No checks recorded yet.</div>
+      </div>
+    </section>
+
+    <!-- 5. ADMIN / CONFIG -->
+    <section class="panel" id="adminPanel">
+      <div class="glass">
+        <span class="section-title">BACKEND ENDPOINT</span>
+        <input id="apiEndpointInput" type="url" placeholder="https://YOUR-RENDER-SERVICE.onrender.com" />
+        <button class="btn" id="saveEndpointBtn">SAVE ENDPOINT</button>
+      </div>
+
+      <div class="glass">
+        <span class="section-title">ANNOUNCEMENT</span>
+        <p class="muted" id="announcementText">
+          No fabricated ban data. Unverified numbers safely return UNKNOWN.
+        </p>
+      </div>
+    </section>
+
+    <footer>BAN CHECKER · by kelvin</footer>
+  </main>
+
+  <script>
+    const DEFAULT_API = "https://YOUR-RENDER-SERVICE.onrender.com";
+    let API_URL = localStorage.getItem("bc_api_url") || DEFAULT_API;
+    let logs = JSON.parse(localStorage.getItem("bc_logs") || "[]");
+
+    // Cyber warfare background
+    const canvas = document.getElementById("cyber-canvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, pts = [];
+
+    function initNet() {
+      w = canvas.width = innerWidth;
+      h = canvas.height = innerHeight;
+      pts = Array.from({ length: 36 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: (Math.random() - 0.5) * 0.6
+      }));
+    }
+
+    function loopNet() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > w) a.vx *= -1;
+        if (a.y < 0 || a.y > h) a.vy *= -1;
+
+        ctx.fillStyle = "rgba(0, 180, 255, 0.7)";
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < pts.length; j++) {
+          const b = pts[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 120) {
+            ctx.strokeStyle = d < 65 ? "rgba(255,59,92,0.24)" : "rgba(0,180,255,0.16)";
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(loopNet);
+    }
+    initNet(); loopNet();
+    addEventListener("resize", initNet);
+
+    // Navigation
+    document.querySelectorAll(".nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.panel).classList.add("active");
+      });
+    });
+
+    function badgeClass(status) {
+      if (status === "VERIFIED ACTIVE") return "active-badge";
+      if (status === "VERIFIED RESTRICTED") return "restricted-badge";
+      return "unknown-badge";
+    }
+
+    function renderUI() {
+      const restricted = logs.filter(x => x.status === "VERIFIED RESTRICTED").length;
+      const unknown = logs.filter(x => x.status !== "VERIFIED ACTIVE" && x.status !== "VERIFIED RESTRICTED").length;
+
+      document.getElementById("dashTotalChecks").textContent = logs.length;
+      document.getElementById("dashRestricted").textContent = restricted;
+      document.getElementById("dashUnknown").textContent = unknown;
+      document.getElementById("dashApiLabel").textContent = API_URL.replace(/^https?:\/\//, "").slice(0, 22);
+
+      const recentHtml = logs.length
+        ? logs.slice(0, 5).map(x => `<div class="history-item"><span>${x.number}</span><span class="${badgeClass(x.status)}">${x.status}</span></div>`).join("")
+        : "No recent activity yet.";
+
+      const fullHtml = logs.length
+        ? logs.slice(0, 25).map(x => `<div class="history-item"><span>${x.number}</span><span class="${badgeClass(x.status)}">${x.status}</span></div>`).join("")
+        : "No checks recorded yet.";
+
+      document.getElementById("dashActivity").innerHTML = recentHtml;
+      document.getElementById("historyList").innerHTML = fullHtml;
+    }
+
+    async function checkHealth() {
+      const pill = document.getElementById("apiStatus");
+      try {
+        const res = await fetch(`${API_URL}/api/health`);
+        if (!res.ok) throw new Error();
+        pill.textContent = "● ONLINE";
+        pill.style.color = "#00e699";
+      } catch {
+        pill.textContent = "● OFFLINE";
+        pill.style.color = "#ff3b5c";
+      }
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", async () => {
+      const raw = document.getElementById("phoneInput").value.trim();
+      const phone = raw.replace(/[\s()-]/g, "");
+      if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+        alert("Enter a valid international number, e.g. +2348012345678.");
+        return;
+      }
+
+      const btn = document.getElementById("checkBtn");
+      const box = document.getElementById("resultBox");
+      const statusEl = document.getElementById("resultStatus");
+      const reasonEl = document.getElementById("resultReason");
+
+      btn.disabled = true;
+      btn.textContent = "CHECKING...";
+      box.style.display = "block";
+      statusEl.className = "unknown-badge";
+      statusEl.textContent = "UNKNOWN";
+      reasonEl.textContent = "Querying backend verification service...";
+
+      try {
+        const res = await fetch(`${API_URL}/api/check`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ number: phone })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Request failed");
+
+        const status = data.status || "UNKNOWN";
+        statusEl.textContent = status;
+        statusEl.className = badgeClass(status);
+        reasonEl.textContent = data.reason || "No verified information available.";
+
+        logs.unshift({ number: phone, status, at: Date.now() });
+        logs = logs.slice(0, 50);
+        localStorage.setItem("bc_logs", JSON.stringify(logs));
+        renderUI();
+      } catch (err) {
+        statusEl.textContent = "VERIFICATION UNAVAILABLE";
+        statusEl.className = "restricted-badge";
+        reasonEl.textContent = err.message;
+      }
+
+      btn.disabled = false;
+      btn.textContent = "VERIFY ACCOUNT";
+    });
+
+    const apiInput = document.getElementById("apiEndpointInput");
+    apiInput.value = API_URL;
+    document.getElementById("saveEndpointBtn").addEventListener("click", () => {
+      const val = apiInput.value.trim().replace(/\/+$/, "");
+      if (!val) return;
+      API_URL = val;
+      localStorage.setItem("bc_api_url", API_URL);
+      renderUI();
+      checkHealth();
+      alert("Endpoint saved.");
+    });
+
+    renderUI();
+    checkHealth();
+  </script>
+</body>
+</html>
